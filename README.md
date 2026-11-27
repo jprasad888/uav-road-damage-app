@@ -29,6 +29,13 @@ browser  --HTTP POST image-->  Flask route (app.py)  -->  inference module (infe
 | `Start UAV Detector.bat`, `start_app.ps1`, `stop_app.ps1` | Windows one-click setup / start / stop (creates the Desktop shortcuts) |
 | `static/icons/` | Icons used by the Desktop shortcuts |
 
+## Run it in the browser with GitHub Codespaces (nothing to install)
+
+On the repository page click **Code → Codespaces → Create codespace on main**.
+The first start installs everything and downloads the model (about 5 minutes); then the app starts by itself
+and opens in a new browser tab. If the tab does not open, go to the **Ports** tab and click the globe icon next to port 5000.
+Stop the Codespace when you are done (**Code → Codespaces → … → Stop codespace**) to save your free hours.
+
 ## One-click run (Windows)
 
 1. Clone or download this repository, e.g. `git clone https://github.com/jprasad888/uav-road-damage-app.git`
