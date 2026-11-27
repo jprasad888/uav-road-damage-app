@@ -1,0 +1,4 @@
+image,notebook_detections,app_detections,matched,max_abs_conf_diff,agree_to_3dp
+lr_00003_bottom_left,18,18,18,4.939231872558292e-05,True
+r180_00385_top_left,3,3,3,4.7559452056866736e-05,True
+tb_00530_bottom_right,20,20,20,4.60772037506052e-05,True

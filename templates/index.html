@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+{% if error %}<div class="card error">⚠ {{ error }}</div>{% endif %}
+<div class="card">
+  <h2 style="margin-top:0">1. Upload a top-down drone image of a road</h2>
+  <form action="/predict" method="post" enctype="multipart/form-data">
+    <p><input type="file" name="image" accept=".jpg,.jpeg,.png,.bmp,.webp"></p>
+    <p>Confidence threshold:
+      <input type="number" name="conf" value="{{ conf }}" min="0.01" max="0.99" step="0.01" style="width:70px">
+      <span class="muted">(boxes below this confidence are hidden)</span></p>
+    <button type="submit">Detect damage</button>
+    <span class="muted">&nbsp; JPG / PNG, up to {{ max_mb }} MB. The image is processed in memory and not stored.</span>
+  </form>
+</div>
+{% if samples %}
+<div class="card">
+  <h2 style="margin-top:0">…or try an example image</h2>
+  {% for s in samples %}<a class="btn" style="margin:4px" href="/sample/{{ s }}">{{ s }}</a>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

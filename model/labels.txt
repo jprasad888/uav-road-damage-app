@@ -1,0 +1,6 @@
+0 LC Longitudinal crack
+1 TC Transverse crack
+2 OC Oblique crack
+3 AC Alligator crack
+4 RP Repair (patch)
+5 PH Pothole

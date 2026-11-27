@@ -1,0 +1,4 @@
+file,size,detections,top_predictions,inference_ms
+unseen1_pothole_mexico.jpg,1920x2560,9,"TC 0.48, TC 0.45, TC 0.43",2272.6
+unseen2_pothole_crack.jpg,3840x2880,2,"TC 0.52, AC 0.27",3495.8
+unseen3_aerial_road.jpg,3710x2781,0,none,2843.5

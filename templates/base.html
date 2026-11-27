@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UAV Road Damage Detector</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f4f5f7; color: #1d2330; }
+    header { background: #1d2330; color: #fff; padding: 14px 28px; }
+    header h1 { margin: 0; font-size: 20px; } header span { color: #f5b400; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .purpose { border-left: 4px solid #f5b400; background: #fffbea; font-size: 14px; line-height: 1.45; }
+    .error { border-left: 4px solid #d62728; background: #fdecec; color: #8a1414; font-weight: 600; }
+    button, .btn { background: #1d2330; color: #fff; border: 0; border-radius: 6px; padding: 9px 18px; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e5ea; }
+    .bar { background: #e3e5ea; border-radius: 4px; height: 10px; width: 140px; display: inline-block; vertical-align: middle; }
+    .bar i { display: block; height: 10px; border-radius: 4px; background: #f5b400; }
+    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+    img.result { width: 100%; border-radius: 8px; }
+    .muted { color: #687086; font-size: 13px; }
+    .chip { display: inline-block; padding: 1px 7px; border-radius: 10px; color: #fff; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<header><h1>UAV Road Damage <span>Detector</span></h1></header>
+<main>
+{% block content %}{% endblock %}
+<div class="card purpose"><b>What this system is for.</b> {{ purpose }}</div>
+</main>
+</body>
+</html>

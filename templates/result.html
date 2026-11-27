@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+{% set colours = {"LC": "#1f77b4", "TC": "#ff7f0e", "OC": "#2ca02c", "AC": "#d62728", "RP": "#9467bd", "PH": "#e377c2"} %}
+<div class="card">
+  <h2 style="margin-top:0">2. Result for <i>{{ filename }}</i></h2>
+  <p class="muted">Model: {{ r.model }} · image {{ r.image_size[0] }}×{{ r.image_size[1] }} px ·
+     inference {{ r.inference_ms }} ms · confidence threshold {{ r.conf_threshold }}</p>
+  <div class="grid">
+    <div><img class="result" src="data:image/jpeg;base64,{{ r.annotated_jpeg_b64 }}" alt="annotated result"></div>
+    <div>
+      {% if r.detections %}
+        <p><b>{{ r.n_detections }} possible damage area{{ "s" if r.n_detections != 1 }} found</b></p>
+        <table>
+          <tr><th>Type</th><th>Confidence</th></tr>
+          {% for d in r.detections[:25] %}
+          <tr>
+            <td><span class="chip" style="background:{{ colours[d.code] }}">{{ d.code }}</span> {{ d.name }}</td>
+            <td><span class="bar"><i style="width:{{ (d.confidence*100)|round|int }}%"></i></span> {{ "%.2f"|format(d.confidence) }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% if r.n_detections > 25 %}<p class="muted">…and {{ r.n_detections - 25 }} more (see the image).</p>{% endif %}
+      {% else %}
+        <p><b>No damage found above confidence {{ r.conf_threshold }}.</b></p>
+        <p class="muted">This does not prove the road is undamaged: the model misses small damage, especially potholes.</p>
+      {% endif %}
+      <p><a class="btn" href="/">Try another image</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

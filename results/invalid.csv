@@ -1,0 +1,9 @@
+input,http_status,message
+Text file instead of an image,400,"'.txt' files are not supported. Please upload one of: .bmp, .jpeg, .jpg, .png, .webp."
+Empty file (0 bytes),400,The file is empty.
+Broken / corrupt JPEG,400,The file could not be read as an image. Please upload a JPG or PNG photo.
+Image too small (16x16 px),400,The image is too small (16x16 px). Use a drone photo of at least 32x32 px.
+No file selected,400,No file was selected. Please choose a drone image (JPG or PNG).
+File larger than 20 MB,413,The file is larger than 20 MB. Please upload a smaller image.
+Confidence = 'abc',400,Confidence threshold must be a number between 0.01 and 0.99.
+Text file via the web page,400,HTML page shows: not supported
