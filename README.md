@@ -26,8 +26,20 @@ browser  --HTTP POST image-->  Flask route (app.py)  -->  inference module (infe
 | `static/samples/` | Example images (3 unseen web images and 1 validation image) and their licences (`SOURCES.md`) |
 | `tests/test_app.py` | Automatic tests (valid and invalid inputs) |
 | `scripts/cpu_timing.py` | Times one prediction on your CPU |
+| `Start UAV Detector.bat`, `start_app.ps1`, `stop_app.ps1` | Windows one-click setup / start / stop (creates the Desktop shortcuts) |
+| `static/icons/` | Icons used by the Desktop shortcuts |
 
-## How to run it (Windows, macOS or Linux, Python 3.10–3.12)
+## One-click run (Windows)
+
+1. Clone or download this repository, e.g. `git clone https://github.com/jprasad888/uav-road-damage-app.git`
+   (or *Code → Download ZIP* and unzip it).
+2. Double-click **`Start UAV Detector.bat`** in the project folder.
+
+The first run sets everything up by itself (it finds Python 3.10–3.13, creates `.venv`, installs the packages,
+downloads and checks the model, and puts two shortcuts on the Desktop), then opens the app in your browser.
+After that, just double-click **UAV Road Damage Detector** on the Desktop. **Stop UAV Detector** shuts the server down.
+
+## How to run it manually (Windows, macOS or Linux, Python 3.10–3.13)
 
 ```bash
 git clone https://github.com/jprasad888/uav-road-damage-app.git

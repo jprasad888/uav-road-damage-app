@@ -5,29 +5,107 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UAV Road Damage Detector</title>
   <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f4f5f7; color: #1d2330; }
-    header { background: #1d2330; color: #fff; padding: 14px 28px; }
-    header h1 { margin: 0; font-size: 20px; } header span { color: #f5b400; }
-    main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
-    .card { background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .purpose { border-left: 4px solid #f5b400; background: #fffbea; font-size: 14px; line-height: 1.45; }
-    .error { border-left: 4px solid #d62728; background: #fdecec; color: #8a1414; font-weight: 600; }
-    button, .btn { background: #1d2330; color: #fff; border: 0; border-radius: 6px; padding: 9px 18px; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
-    table { border-collapse: collapse; width: 100%; font-size: 14px; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e5ea; }
-    .bar { background: #e3e5ea; border-radius: 4px; height: 10px; width: 140px; display: inline-block; vertical-align: middle; }
-    .bar i { display: block; height: 10px; border-radius: 4px; background: #f5b400; }
-    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
-    img.result { width: 100%; border-radius: 8px; }
-    .muted { color: #687086; font-size: 13px; }
-    .chip { display: inline-block; padding: 1px 7px; border-radius: 10px; color: #fff; font-size: 12px; font-weight: 600; }
+    :root{
+      --bg:#060a13; --panel:rgba(13,20,35,.78); --line:rgba(125,170,255,.13); --line-strong:rgba(125,170,255,.28);
+      --text:#e7edf7; --muted:#8693aa; --accent:#22d3ee; --accent-dim:rgba(34,211,238,.12); --amber:#f5b400;
+      --danger:#ff5d6c; --ok:#34d399; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html,body{margin:0}
+    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.45}
+    a{color:var(--accent)}
+
+    /* animated backdrop */
+    .bg-grid{position:fixed;inset:0;z-index:-2;pointer-events:none;
+      background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+      background-size:56px 56px;
+      -webkit-mask-image:radial-gradient(ellipse at 50% 15%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 15%,#000 20%,transparent 75%);
+      animation:gridmove 14s linear infinite}
+    @keyframes gridmove{to{background-position:0 56px}}
+    .glow{position:fixed;z-index:-1;pointer-events:none;width:55vw;height:55vw;border-radius:50%;filter:blur(100px);opacity:.16;
+      background:radial-gradient(circle,#22d3ee,transparent 62%);top:-22vw;left:-12vw;animation:drift 18s ease-in-out infinite alternate}
+    .glow.b{background:radial-gradient(circle,#f5b400,transparent 62%);top:auto;left:auto;bottom:-28vw;right:-16vw;opacity:.10;animation-duration:26s}
+    @keyframes drift{to{transform:translate(9vw,7vh) scale(1.12)}}
+
+    /* header */
+    header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 28px;
+      background:rgba(6,10,19,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;letter-spacing:.01em;font-size:17px}
+    .brand svg{width:32px;height:32px}
+    .brand b{color:var(--amber)}
+    .brand .rot{transform-box:fill-box;transform-origin:center;animation:spin .35s linear infinite}
+    .spacer{flex:1}
+    .pill{display:inline-flex;align-items:center;gap:8px;font:600 11.5px var(--mono);letter-spacing:.08em;padding:6px 12px;border-radius:999px;
+      border:1px solid var(--line-strong);color:var(--muted);text-transform:uppercase;white-space:nowrap}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);position:relative}
+    .pill.on{color:var(--ok);border-color:rgba(52,211,153,.4)} .pill.on .dot{background:var(--ok)}
+    .pill.on .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ok);animation:ping 1.6s ease-out infinite}
+    .pill.off{color:var(--danger);border-color:rgba(255,93,108,.4)} .pill.off .dot{background:var(--danger)}
+    @keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(1.9);opacity:0}}
+    .clock{font:500 13px var(--mono);color:var(--muted)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:640px){header.top{padding:10px 14px}.clock{display:none}.brand span{font-size:14px}}
+
+    /* layout + shared components */
+    main{max-width:1240px;margin:0 auto;padding:26px 22px 50px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:20px;position:relative;
+      backdrop-filter:blur(10px);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes rise{from{opacity:0;transform:translateY(18px)}}
+    .label{font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;display:flex;align-items:center;gap:8px}
+    .label::before{content:"";width:6px;height:6px;background:var(--accent);box-shadow:0 0 10px var(--accent);flex:none}
+    .muted{color:var(--muted);font-size:13px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#22d3ee,#0ea5e9);color:#04111c;border:0;
+      border-radius:10px;padding:11px 20px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s,opacity .2s}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(34,211,238,.35)}
+    .btn:disabled{opacity:.5;cursor:progress;transform:none;box-shadow:none}
+    .alert{border-color:rgba(255,93,108,.45);background:rgba(255,93,108,.09);color:#ffc2c8;font-weight:600;animation:rise .5s both,shake .45s .3s}
+    @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+    .purpose{border-left:3px solid var(--amber);font-size:14px;color:#c9d2e0}
+    .purpose b{color:var(--amber)}
+    .chip{display:inline-block;min-width:32px;text-align:center;padding:2px 7px;border-radius:6px;color:#fff;font:700 11px var(--mono)}
+    .bar{background:rgba(255,255,255,.07);border-radius:4px;height:8px;overflow:hidden}
+    .bar i{display:block;height:100%;width:0;border-radius:4px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+    @keyframes slide{from{opacity:0;transform:translateX(-14px)}}
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
   </style>
+  {% block head %}{% endblock %}
 </head>
 <body>
-<header><h1>UAV Road Damage <span>Detector</span></h1></header>
+<div class="bg-grid"></div><div class="glow"></div><div class="glow b"></div>
+<header class="top">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <g stroke="#9fb3c8" stroke-width="2" stroke-linecap="round"><line x1="8" y1="8" x2="24" y2="24"/><line x1="24" y1="8" x2="8" y2="24"/></g>
+      <g stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round">
+        <line class="rot" x1="3" y1="8" x2="13" y2="8"/><line class="rot" x1="19" y1="8" x2="29" y2="8"/>
+        <line class="rot" x1="3" y1="24" x2="13" y2="24"/><line class="rot" x1="19" y1="24" x2="29" y2="24"/>
+      </g>
+      <rect x="12" y="11" width="8" height="10" rx="3" fill="#f5b400"/>
+    </svg>
+    <span>UAV Road Damage <b>Detector</b></span>
+  </a>
+  <span class="spacer"></span>
+  <span class="pill" id="status"><span class="dot"></span><span id="status-text">Connecting…</span></span>
+  <span class="clock" id="clock"></span>
+</header>
 <main>
 {% block content %}{% endblock %}
-<div class="card purpose"><b>What this system is for.</b> {{ purpose }}</div>
+<div class="panel purpose"><b>What this system is for.</b> {{ purpose }}</div>
 </main>
+<script>
+(function(){
+  var clock=document.getElementById('clock'), st=document.getElementById('status'), stt=document.getElementById('status-text');
+  function tick(){ clock.textContent=new Date().toLocaleTimeString([], {hour12:false}); }
+  tick(); setInterval(tick,1000);
+  function health(){
+    fetch('/health',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      st.className='pill on'; stt.textContent='Model online · '+(j.model||'');
+    }).catch(function(){ st.className='pill off'; stt.textContent='Server offline'; });
+  }
+  health(); setInterval(health,5000);
+})();
+</script>
+{% block scripts %}{% endblock %}
 </body>
 </html>
