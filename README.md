@@ -1,7 +1,6 @@
 # UAV Road Damage Detector (Flask app)
 
-CodeSpace : https://shiny-umbrella-7vg99pp9jjx7cp4qp.github.dev/?folder=%2Fworkspaces%2Fuav-road-damage-app
-
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/jprasad888/uav-road-damage-app?quickstart=1)
 
 MSc Data Science project, University of Roehampton (R Jyothi Prasad).
 A small web app that finds six types of road damage in **top-down drone images**
