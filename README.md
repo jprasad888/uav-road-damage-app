@@ -2,6 +2,13 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/jprasad888/uav-road-damage-app?quickstart=1)
 
+> [!IMPORTANT]
+> **Project notebooks in Google Colab (anyone with the link can view, outputs included):**
+>
+> **Milestone 2 – training and evaluation:** https://colab.research.google.com/drive/1WmTV4wQrUsKryilEjoLv5YmOPgwz-VRn
+>
+> **Milestone 3 – export and testing:** https://colab.research.google.com/drive/1nV7awCNHDZPsZyWMf_vXg89hVl4gDrh-
+
 MSc Data Science project, University of Roehampton (R Jyothi Prasad).
 A small web app that finds six types of road damage in **top-down drone images**
 (LC longitudinal crack, TC transverse crack, OC oblique crack, AC alligator crack, RP repair, PH pothole)
