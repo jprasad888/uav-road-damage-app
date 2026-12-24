@@ -104,3 +104,22 @@ Models: Ultralytics (YOLOv8 / RT-DETR implementation); Zhao, Y. et al. (2024) *D
 | `notebooks/Milestone2_UAV_Road_Damage_Detection.ipynb` | Data exploration, grouped split, baselines, YOLOv8n / YOLOv8s / RT-DETR-L training, fine-tuning, validation results, patches and FP16 speed-up (section 9) |
 | `notebooks/Milestone3_Export_and_Testing.ipynb` | Model export, Flask app, parity check, unseen and invalid inputs, CPU timing |
 | `results/` | Validation comparison (same evaluator for every model) and the Milestone 3 test evidence as CSV files |
+## Final test results
+
+Sealed test split: 360 images from 34 original photos never used for training or model selection (1,500 boxes), whole image resized to 640 px, FP32. AP uses all predictions with confidence ≥ 0.001; precision and recall are at the maximum-F1 confidence; CPU time is the median per 2592×1944 image on a Google Colab CPU.
+
+| Model | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 | CPU ms / image |
+|---|---|---|---|---|---|
+| YOLOv8n (baseline) | 0.498 | 0.250 | 0.203 | 0.073 | 188 |
+| YOLOv8s | 0.508 | 0.227 | 0.197 | 0.075 | 489 |
+| **RT-DETR-L (deployed)** | 0.355 | **0.280** | **0.221** | **0.090** | 2,322 |
+
+At confidence 0.25, RT-DETR-L finds 38% of small damage boxes (YOLOv8n: 4.5%). Potholes are the main failure (test AP 0.035). Full details are in the report and in section 10 of the Milestone 2 notebook.
+
+## Dataset (not included in this repository)
+
+UAV-PDD2023 (Yan & Zhang, 2023), licence CC BY 4.0. Download it from Zenodo: https://zenodo.org/records/8429208 . The Milestone 2 notebook downloads it into Google Drive by itself; you only need the data to re-train, not to run the app.
+
+## Credit for reused ideas and code
+
+Sliced (patch) inference in section 9 of the Milestone 2 notebook follows the SAHI method: Akyon, F. C., Altinuc, S. O. & Temizel, A. (2022) *Slicing Aided Hyper Inference and Fine-Tuning for Small Object Detection*, IEEE ICIP, pp. 966–970 (https://github.com/obss/sahi). The shared evaluator in section 9 reuses the matching rule and `ap_per_class` from Ultralytics (AGPL-3.0). Parts of the notebook, application and README were drafted with help from Claude (Anthropic), then tested and adapted; see the AI-use declaration in the report.
